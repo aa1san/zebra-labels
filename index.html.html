@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zebra Label Generator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: linear-gradient(135deg, #eff6ff, #dbeafe); min-height: 100vh; padding: 24px; }
+  .container { max-width: 960px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); padding: 24px; margin-bottom: 24px; }
+  h1 { font-size: 1.6rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  h2 { font-size: 1rem; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: .05em; text-align: center; margin-bottom: 20px; }
+  .subtitle { color: #94a3b8; font-size: .85rem; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: .95rem; border: none; cursor: pointer; transition: background .15s; text-decoration: none; }
+  .btn-blue  { background: #2563eb; color: #fff; } .btn-blue:hover  { background: #1d4ed8; }
+  .btn-green { background: #16a34a; color: #fff; } .btn-green:hover { background: #15803d; }
+  .btn-gray  { background: #e2e8f0; color: #374151; } .btn-gray:hover  { background: #cbd5e1; }
+  .btn-red   { background: #fee2e2; color: #b91c1c; } .btn-red:hover   { background: #fecaca; }
+  .btn:disabled { background: #d1d5db; color: #9ca3af; cursor: not-allowed; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .alert { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 8px; font-size: .875rem; margin-top: 12px; }
+  .alert-green { background: #f0fdf4; border: 1px solid #bbf7d0; color: #15803d; }
+  .alert-red   { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+  .alert-blue  { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
+  label.field { display: block; font-size: .875rem; font-weight: 500; color: #374151; margin-bottom: 4px; }
+  input[type=text], input[type=number], select {
+    width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px;
+    font-size: .9rem; outline: none;
+  }
+  input:focus, select:focus { border-color: #2563eb; box-shadow: 0 0 0 2px #bfdbfe; }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+  thead { background: #2563eb; color: #fff; }
+  th, td { padding: 10px 14px; text-align: left; border: 1px solid #e2e8f0; }
+  tr:hover td { background: #eff6ff; }
+  tr.zero td { background: #f8fafc; opacity: .6; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-gray { background: #e2e8f0; color: #475569; }
+  .summary { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; margin-bottom: 24px; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; text-align: center; }
+  .summary-label { color: #64748b; font-size: .8rem; display: block; }
+  .summary-val   { font-weight: 700; font-size: 1.2rem; color: #1e293b; }
+  .zpl-box { background: #111827; color: #4ade80; border-radius: 8px; padding: 16px; height: 220px; overflow: auto; margin-bottom: 16px; }
+  .zpl-box pre { font-family: monospace; font-size: .75rem; white-space: pre; }
+  td input[type=text]   { width: 100%; min-width: 60px; }
+  td input[type=number] { width: 80px; }
+  td select             { width: 72px; }
+  #step2, #step3 { display: none; }
+  .tag-icon { color: #2563eb; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="card">
+    <h1>
+      <svg class="tag-icon" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      Zebra Labels from Order Confirmation Email
+    </h1>
+    <p class="subtitle">Upload a Pepper order email → Review items → Generate &amp; download ZPL for 3″×1″ labels</p>
+    <p class="subtitle" style="margin-top:4px;font-size:.75rem;">v3 — 3/27/2026</p>
+  </div>
+
+  <!-- Step 1: Upload -->
+  <div class="card" id="step1">
+    <h2>Step 1 — Upload Order Email</h2>
+    <div class="btn-row">
+      <label class="btn btn-blue" style="cursor:pointer;">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
+        <span id="uploadLabel">Upload Email (.eml)</span>
+        <input type="file" accept=".eml" id="emlInput" style="display:none;" onclick="this.value='';" onchange="handleUpload(event)" />
+      </label>
+      <button class="btn btn-green" id="reviewBtn" disabled onclick="showStep2()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Review Order
+      </button>
+      <button class="btn btn-gray" id="resetBtn" onclick="clearAll()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+        Reset
+      </button>
+    </div>
+    <div id="step1Status"></div>
+  </div>
+
+  <!-- Step 2: Review -->
+  <div class="card" id="step2">
+    <h2>Step 2 — Review Order Data</h2>
+    <p id="orderMeta" style="text-align:center;color:#64748b;font-size:.875rem;margin-bottom:20px;"></p>
+    <div class="grid4" id="headerFields"></div>
+    <div style="overflow-x:auto;margin-bottom:24px;">
+      <table id="itemsTable">
+        <thead><tr>
+          <th style="width:36px;">#</th>
+          <th style="width:80px;">Code</th>
+          <th>Product Name</th>
+          <th style="width:90px;">Quantity</th>
+          <th style="width:72px;">UOM</th>
+          <th style="width:72px;text-align:center;">Labels</th>
+        </tr></thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+    </div>
+    <div class="summary">
+      <div class="summary-grid">
+        <div><span class="summary-label">Total Items</span><span class="summary-val" id="sumTotal">0</span></div>
+        <div><span class="summary-label">Items to Print</span><span class="summary-val" id="sumPrint">0</span></div>
+        <div><span class="summary-label">Total Labels</span><span class="summary-val" id="sumLabels">0</span></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-green" onclick="generateZPL()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Generate ZPL Labels
+      </button>
+      <button class="btn btn-gray" onclick="showStep1()">← Back to Upload</button>
+    </div>
+  </div>
+
+  <!-- Step 3: ZPL Output -->
+  <div class="card" id="step3">
+    <h2>Step 3 — ZPL Output</h2>
+    <div id="step3Status"></div>
+    <div class="zpl-box"><pre id="zplOutput"></pre></div>
+    <div class="btn-row">
+      <a id="downloadLink" class="btn btn-blue" download="labels.txt">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download .txt
+      </a>
+      <button class="btn btn-green" onclick="copyZPL()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy to Clipboard
+      </button>
+      <button class="btn btn-red" onclick="clearAll()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        New Order
+      </button>
+    </div>
+  </div>
+
+</div>
+<script>
+let orderData  = null;
+let zplCode    = '';
+let blobUrl    = null;
+
+// ── Parsing ────────────────────────────────────────────────────────────────────
+
+async function handleUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!file.name.endsWith('.eml')) { showStatus('step1Status', 'error', 'Please upload a .eml file'); return; }
+  document.getElementById('uploadLabel').textContent = 'Parsing…';
+  showStatus('step1Status', '', '');
+  try {
+    await parseEml(file);
+  } catch(err) {
+    showStatus('step1Status', 'error', 'Failed to parse email: ' + err.message);
+  }
+  document.getElementById('uploadLabel').textContent = 'Upload Email (.eml)';
+  e.target.value = '';
+}
+
+async function parseEml(file) {
+  const raw = await file.text();
+
+  const decodeQP = str =>
+    str.replace(/=\r\n/g, '').replace(/=([0-9A-Fa-f]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+
+  const htmlMatch = raw.match(/Content-Type: text\/html[\s\S]*?\r\n\r\n([\s\S]*?)(?=\r\n--|\r\n$|$)/i);
+  if (!htmlMatch) throw new Error('No HTML content found in .eml file');
+  const htmlRaw = decodeQP(htmlMatch[1]);
+
+  const tmp = document.createElement('div');
+  tmp.innerHTML = htmlRaw;
+
+  let customerName = '';
+  const addrDiv = tmp.querySelector('.customer-address');
+  if (addrDiv) { const s = addrDiv.querySelector('strong'); if (s) customerName = s.textContent.split('·')[0].trim(); }
+
+  let orderNumber = '';
+  const orderNumEl = tmp.querySelector('.fulfillment-order-number strong');
+  if (orderNumEl) orderNumber = orderNumEl.textContent.replace('Order','').trim();
+
+  let deliveryDate = '';
+  const dateStrong = [...tmp.querySelectorAll('strong')].find(el => /\d{1,2}\/\d{1,2}\/\d{2,4}/.test(el.textContent));
+  if (dateStrong) { const m = dateStrong.textContent.match(/(\d{1,2}\/\d{1,2}\/\d{2,4})/); if (m) deliveryDate = m[1]; }
+  if (!deliveryDate) deliveryDate = new Date().toLocaleDateString('en-US');
+
+  const rows = [...tmp.querySelectorAll('tr.order-items-table__row')];
+  const items = [];
+
+  rows.forEach(row => {
+    const qtyEl = row.querySelector('td strong');
+    if (!qtyEl) return;
+    const qty = qtyEl.textContent.trim();
+
+    const nameTd = row.querySelectorAll('td')[1];
+    if (!nameTd) return;
+    const nameStrong = nameTd.querySelector('strong');
+    const productName = nameStrong ? nameStrong.textContent.trim() : '';
+
+    let itemCode = '', unitText = '';
+    const lgCells = [...row.querySelectorAll('.order-item-table__cell--lg')];
+    if (lgCells.length >= 2) {
+      unitText = lgCells[0].childNodes[0]?.textContent?.trim() || lgCells[0].textContent.trim().split('\n')[0].trim();
+      itemCode = lgCells[1].textContent.trim();
+    } else {
+      const smCell = nameTd.querySelector('.order-item-table__cell--sm');
+      if (smCell) {
+        const divs = smCell.querySelectorAll('div');
+        if (divs.length >= 1) unitText = divs[0].textContent.trim();
+        if (divs.length >= 2) itemCode = divs[divs.length-1].textContent.trim();
+      }
+    }
+
+    const unitLower = unitText.toLowerCase();
+    let uom = 'EA', resolvedQty = qty;
+    if      (unitLower.includes('half case') || unitLower.includes('half')) uom = 'HF';
+    else if (unitLower.includes('case'))  uom = 'CS';
+    else if (unitLower.includes('sack'))  uom = 'SK';
+    else if (unitLower.includes('bag'))   uom = 'BG';
+    else if (unitLower.includes('pound') || unitLower.includes('lb')) {
+      uom = 'LB';
+      const m = unitText.match(/^(\d+)/); if (m) resolvedQty = m[1];
+    }
+    else if (unitLower.includes('each')) {
+      uom = 'EA';
+      const m = unitText.match(/^(\d+)/); if (m) resolvedQty = m[1];
+    }
+
+    let displayName = productName;
+    if (itemCode === '70015' && uom === 'LB') displayName = 'Basil';
+
+    if (productName) items.push({ product_code: itemCode, product_name: displayName, delivery_quantity: resolvedQty, uom });
+  });
+
+  if (items.length === 0) throw new Error('No line items found — make sure it is a Pepper order email');
+
+  const UOM_ORDER = { EA:0, LB:1, BG:2, HF:3, CS:4, SK:5 };
+  const BOTTOM_KW = ['yellow onion','red onion','green cabbage','cabbage','carrot','rice'];
+  const isBottom  = n => { const l = (n||'').toLowerCase(); return BOTTOM_KW.some(k => l.includes(k)); };
+  items.sort((a,b) => {
+    const ab = isBottom(a.product_name)?1:0, bb = isBottom(b.product_name)?1:0;
+    if (ab !== bb) return ab - bb;
+    return (UOM_ORDER[a.uom?.toUpperCase()]??99) - (UOM_ORDER[b.uom?.toUpperCase()]??99);
+  });
+
+  orderData = {
+    customer_name:  customerName  || 'Unknown Customer',
+    invoice_number: orderNumber   || 'Unknown',
+    order_number:   orderNumber   || 'Unknown',
+    delivery_date:  deliveryDate,
+    route: '', stop: '', items
+  };
+
+  showStatus('step1Status', 'success', `Loaded ${items.length} items from "${file.name}"`);
+  document.getElementById('reviewBtn').disabled = false;
+  showStep2();
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────────
+
+function normalizeUOM(uom, qty) {
+  const q = Math.floor(parseInt(qty)) || 1;
+  const map = { EA:'Each', CS: q===1?'Case':'Cases', SK: q===1?'Sack':'Sacks', BG: q===1?'Bag':'Bags', LB:'LB', HF:'HF' };
+  return map[uom?.toUpperCase()] || uom || 'Each';
+}
+
+function getLabelCount(item) {
+  const qty = Math.floor(parseInt(item.delivery_quantity)) || 0;
+  if (qty === 0) return 0;
+  const uom = item.uom?.toUpperCase();
+  return (uom==='CS'||uom==='SK'||uom==='BG') ? qty : 1;
+}
+
+function getTotalLabels() {
+  return (orderData?.items||[]).reduce((s,i) => s + getLabelCount(i), 0);
+}
+
+// ── Step navigation ────────────────────────────────────────────────────────────
+
+function showStep1() {
+  document.getElementById('step2').style.display = 'none';
+  document.getElementById('step3').style.display = 'none';
+}
+
+function showStep2() {
+  if (!orderData) return;
+  renderStep2();
+  document.getElementById('step2').style.display = 'block';
+  document.getElementById('step3').style.display = 'none';
+  document.getElementById('step2').scrollIntoView({ behavior:'smooth' });
+}
+
+function clearAll() {
+  orderData = null; zplCode = '';
+  document.getElementById('step2').style.display = 'none';
+  document.getElementById('step3').style.display = 'none';
+  document.getElementById('reviewBtn').disabled = true;
+  showStatus('step1Status', '', '');
+  document.getElementById('emlInput').value = '';
+}
+
+// ── Render Step 2 ──────────────────────────────────────────────────────────────
+
+function renderStep2() {
+  document.getElementById('orderMeta').innerHTML =
+    `Order <strong>${orderData.invoice_number}</strong> &middot; ${orderData.customer_name} &middot; ${orderData.delivery_date}`;
+
+  // Header fields
+  const hf = document.getElementById('headerFields');
+  hf.innerHTML = '';
+  [['Customer Name','customer_name'],['Order #','invoice_number'],['Route','route'],['Stop','stop']].forEach(([lbl,field]) => {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `<label class="field">${lbl}</label>
+      <input type="text" value="${orderData[field]||''}" placeholder="${field==='route'||field==='stop'?'Optional':''}"
+        oninput="orderData['${field}']=this.value" />`;
+    hf.appendChild(wrap);
+  });
+
+  renderItemsTable();
+  updateSummary();
+}
+
+function renderItemsTable() {
+  const tbody = document.getElementById('itemsBody');
+  tbody.innerHTML = '';
+  const UOMS = ['EA','CS','SK','BG','LB','HF'];
+  orderData.items.forEach((item, i) => {
+    const qty   = Math.floor(parseInt(item.delivery_quantity)) || 0;
+    const isZ   = qty === 0;
+    const count = getLabelCount(item);
+    const tr = document.createElement('tr');
+    if (isZ) tr.className = 'zero';
+    tr.innerHTML = `
+      <td style="color:#94a3b8;">${i+1}</td>
+      <td><input type="text" value="${item.product_code||''}" style="width:72px;"
+            oninput="orderData.items[${i}].product_code=this.value" ${isZ?'disabled':''}/></td>
+      <td><input type="text" value="${item.product_name||''}" style="min-width:200px;width:100%;"
+            oninput="orderData.items[${i}].product_name=this.value" ${isZ?'disabled':''}/></td>
+      <td><input type="number" min="0" step="1" value="${qty}" style="width:74px;"
+            oninput="orderData.items[${i}].delivery_quantity=Math.floor(parseInt(this.value)||0);renderItemsTable();updateSummary();" /></td>
+      <td><select oninput="orderData.items[${i}].uom=this.value;renderItemsTable();updateSummary();" ${isZ?'disabled':''}>
+            ${UOMS.map(u=>`<option value="${u}" ${item.uom===u?'selected':''}>${u}</option>`).join('')}
+          </select></td>
+      <td style="text-align:center;">
+        <span class="badge ${isZ?'badge-gray':'badge-blue'}">${isZ?'0':count}</span>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateSummary() {
+  document.getElementById('sumTotal').textContent  = orderData.items.length;
+  document.getElementById('sumPrint').textContent  = orderData.items.filter(i=>parseInt(i.delivery_quantity)>0).length;
+  document.getElementById('sumLabels').textContent = getTotalLabels() + 1;
+}
+
+// ── ZPL Generation ─────────────────────────────────────────────────────────────
+
+function generateZPL() {
+  if (!orderData) return;
+  let zpl = '';
+
+  orderData.items.forEach(item => {
+    const qty = Math.floor(parseInt(item.delivery_quantity)) || 0;
+    if (qty === 0) return;
+    const labelCount    = getLabelCount(item);
+    const uom           = item.uom?.toUpperCase() || 'EA';
+    const displayName   = item.product_name || '';
+    const displayQty    = qty.toString();
+    const normalizedUOM = normalizeUOM(uom, qty);
+    const routeLine     = orderData.route
+      ? `^FO20,95^A0N,35,35^FDRoute: ${orderData.route}   Stop: ${orderData.stop||''}^FS\n`
+      : '';
+    const nameY = orderData.route ? '135' : '95';
+    const qtyY  = orderData.route ? '175' : '135';
+
+    if (uom==='CS'||uom==='SK'||uom==='BG') {
+      for (let i=1; i<=labelCount; i++) {
+        zpl += `^XA\n^FO20,15^A0N,35,35^FD${orderData.customer_name||''}^FS\n^FO20,55^A0N,35,35^FDOrder: ${orderData.invoice_number||''}   Date: ${orderData.delivery_date||''}^FS\n${routeLine}^FO20,${nameY}^A0N,35,35^FD${displayName}^FS\n^FO20,${qtyY}^A0N,35,35^FD[${i}/${labelCount}] ${displayQty} ${normalizedUOM}^FS\n^XZ\n`;
+      }
+    } else {
+      zpl += `^XA\n^FO20,15^A0N,35,35^FD${orderData.customer_name||''}^FS\n^FO20,55^A0N,35,35^FDOrder: ${orderData.invoice_number||''}   Date: ${orderData.delivery_date||''}^FS\n${routeLine}^FO20,${nameY}^A0N,35,35^FD${displayName}^FS\n^FO20,${qtyY}^A0N,35,35^FD${displayQty} ${normalizedUOM}^FS\n^XZ\n`;
+    }
+  });
+
+  zpl += `^XA\n^FO20,40^A0N,35,35^FD---- End of Order ----^FS\n^FO20,80^A0N,35,35^FD${orderData.customer_name||''}^FS\n^FO20,120^A0N,35,35^FDOrder: ${orderData.invoice_number||''}^FS\n^XZ\n`;
+
+  zplCode = zpl;
+  document.getElementById('zplOutput').textContent = zpl;
+
+  if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+  const dateParts = (orderData.delivery_date||'').split('/');
+  const mmdd = dateParts.length >= 2 ? dateParts[0].padStart(2,'0') + dateParts[1].padStart(2,'0') : 'date';
+  const custName = (orderData.customer_name||'Customer').replace(/[^a-z0-9 ]/gi,'').trim();
+  const filename = `${mmdd}_${custName}.txt`;
+  blobUrl = URL.createObjectURL(new Blob([zpl], { type: 'text/plain' }));
+  const link = document.getElementById('downloadLink');
+  link.href     = blobUrl;
+  link.download = filename;
+
+  showStatus('step3Status', 'success', '✅ ZPL generated — click Download .txt to save.');
+  document.getElementById('step3').style.display = 'block';
+  document.getElementById('step3').scrollIntoView({ behavior:'smooth' });
+}
+
+// ── Copy ───────────────────────────────────────────────────────────────────────
+
+function copyZPL() {
+  if (!zplCode) return;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(zplCode)
+      .then(() => showStatus('step3Status','success','✅ Copied to clipboard!'))
+      .catch(() => fallbackCopy());
+  } else { fallbackCopy(); }
+}
+
+function fallbackCopy() {
+  const ta = document.createElement('textarea');
+  ta.value = zplCode;
+  Object.assign(ta.style, { position:'fixed', top:'0', left:'0', opacity:'0' });
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  const ok = document.execCommand('copy');
+  document.body.removeChild(ta);
+  showStatus('step3Status', ok?'success':'error', ok?'✅ Copied to clipboard!':'Copy failed — select text manually and copy.');
+}
+
+// ── Utilities ──────────────────────────────────────────────────────────────────
+
+function showStatus(id, type, msg) {
+  const el = document.getElementById(id);
+  if (!msg) { el.innerHTML = ''; return; }
+  const cls = type==='error'?'alert-red':type==='success'?'alert-green':'alert-blue';
+  el.innerHTML = `<div class="alert ${cls}">${msg}</div>`;
+}
+</script>
+</body>
+</html>
